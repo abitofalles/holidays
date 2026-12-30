@@ -209,7 +209,8 @@ async function update() {
 }
 
 function renderPlan(r) {
-  $('plan-text').innerHTML = T.plan(r.used, r.budget, r.daysOff);
+  const count = r.deals.filter((d) => d.inPlan).length;
+  $('plan-text').innerHTML = T.plan(r.used, r.budget, r.daysOff) + (count ? ` · ${T.recommendedCount(count)}` : '');
   $('plan-left').textContent = T.planLeft(r.budget - r.used);
   const inPlan = r.deals.filter((d) => d.inPlan);
   const btn = $('calendar-all');
