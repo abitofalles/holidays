@@ -133,6 +133,7 @@ async function renderControls() {
       el('button', {
         type: 'button',
         class: 'chip',
+        'data-day': d,
         'aria-pressed': String(state.w.includes(d)),
         text: T.weekdaysShort[d],
         onclick: () => {
@@ -145,8 +146,13 @@ async function renderControls() {
 }
 
 // ---------- Results ----------
+function syncWeekendChips() {
+  document.querySelectorAll('#weekend .chip').forEach((chip) => chip.setAttribute('aria-pressed', String(state.w.includes(+chip.dataset.day))));
+}
+
 async function update() {
   syncAddress();
+  syncWeekendChips();
   const data = await fetchJSON(`${DATA}${state.c}.json`);
   const key = state.s && data.states[state.s] !== undefined ? state.s : '';
   const holidays = new Map();
