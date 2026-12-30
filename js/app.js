@@ -22,9 +22,26 @@ if (!index) {
   throw new Error('index.json missing');
 }
 
+// Best guess of where the visitor is: time zone first (it follows the device's location),
+// then the browser language's region, then Germany.
+const TIME_ZONES = {
+  DE: ['Europe/Berlin', 'Europe/Busingen'],
+  AT: ['Europe/Vienna'],
+  CH: ['Europe/Zurich'],
+  GB: ['Europe/London', 'Europe/Belfast'],
+};
 const guessCountry = () => {
+  let tz = '';
+  try {
+    tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    /* very old browser: fall through */
+  }
+  for (const [cc, zones] of Object.entries(TIME_ZONES)) if (zones.includes(tz) && index.countries.includes(cc)) return cc;
+  if (/^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Juneau|Boise|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+|Menominee|Sitka|Nome|Adak|Metlakatla|Yakutat)|Pacific\/Honolulu)$/.test(tz) && index.countries.includes('US')) return 'US';
+  if (lang === 'de') return 'DE';
   const region = (navigator.language || '').split('-')[1]?.toUpperCase();
-  return index.countries.includes(region) ? region : 'DE';
+  return tz === '' && index.countries.includes(region) ? region : 'DE';
 };
 const now = new Date();
 const defaultYear = now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear();
