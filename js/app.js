@@ -71,12 +71,15 @@ function query() {
   if (state.a.length) p.set('a', state.a.map((h) => (h.name ? `${h.date}~${h.name}` : h.date)).join(','));
   return p.toString();
 }
+// The address stays clean (just /holidays/) until the visitor changes a setting.
+// From then on it holds every setting, so a shared link opens the exact same plan.
+let customised = [...params.keys()].length > 0;
 function syncAddress() {
-  const q = query();
-  history.replaceState(null, '', `${location.pathname}?${q}`);
+  const q = customised ? `?${query()}` : '';
+  history.replaceState(null, '', `${location.pathname}${q}`);
   for (const [l, path] of Object.entries(PAGES)) {
     const link = document.querySelector(`[data-lang-link="${l}"]`);
-    if (link) link.href = `${path}?${q}`;
+    if (link) link.href = `${path}${q}`;
   }
 }
 
@@ -137,6 +140,7 @@ async function renderControls() {
         'aria-pressed': String(state.w.includes(d)),
         text: T.weekdaysShort[d],
         onclick: () => {
+          customised = true;
           state.w = state.w.includes(d) ? state.w.filter((x) => x !== d) : [...state.w, d];
           update();
         },
@@ -240,6 +244,7 @@ function renderHolidayList(list, place) {
         id,
         checked: !state.x.has(date),
         onchange: (e) => {
+          customised = true;
           e.target.checked ? state.x.delete(date) : state.x.add(date);
           update();
         },
@@ -261,6 +266,7 @@ function renderHolidayList(list, place) {
           text: T.remove,
           'aria-label': `${T.remove}: ${fmtDay(h.date)}`,
           onclick: () => {
+            customised = true;
             state.a = state.a.filter((x) => x !== h);
             update();
           },
@@ -285,6 +291,7 @@ function download(breaks) {
 
 // ---------- Events ----------
 $('country').addEventListener('change', async (e) => {
+  customised = true;
   state.c = e.target.value;
   state.s = '';
   state.x.clear();
@@ -292,11 +299,13 @@ $('country').addEventListener('change', async (e) => {
   update();
 });
 $('state').addEventListener('change', (e) => {
+  customised = true;
   state.s = e.target.value;
   state.x.clear();
   update();
 });
 $('year').addEventListener('change', (e) => {
+  customised = true;
   state.y = +e.target.value;
   state.x.clear();
   update();
@@ -306,6 +315,7 @@ $('budget').addEventListener('input', (e) => {
   const ok = raw !== '' && Number(raw) >= 0 && Number(raw) <= 60;
   $('budget-error').textContent = ok ? '' : T.errBudget;
   if (!ok) return;
+  customised = true;
   state.d = clampBudget(raw);
   update();
 });
@@ -316,6 +326,7 @@ $('add-form').addEventListener('submit', (e) => {
     $('add-error').textContent = T.errDate;
     return;
   }
+  customised = true;
   state.a = [...state.a.filter((h) => h.date !== date), { date, name: $('add-name').value.trim().slice(0, 40).replace(/[,~]/g, ' ') }];
   $('add-date').value = '';
   $('add-name').value = '';
@@ -323,7 +334,7 @@ $('add-form').addEventListener('submit', (e) => {
 });
 $('add-date').addEventListener('input', () => ($('add-error').textContent = ''));
 $('share').addEventListener('click', async () => {
-  const url = location.href;
+  const url = `${location.origin}${location.pathname}?${query()}`;
   if (navigator.share) {
     try {
       await navigator.share({ title: document.title, url });
