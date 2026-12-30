@@ -3,7 +3,9 @@
 import Holidays from 'date-holidays';
 import { writeFile, mkdir } from 'node:fs/promises';
 
-const COUNTRIES = ['DE', 'AT', 'CH', 'GB', 'US'];
+const COUNTRIES = ['DE', 'AT', 'CH', 'GB', 'US', 'NL', 'BE', 'FR', 'ES', 'IT', 'PL', 'IE', 'PT', 'DK', 'SE', 'NO', 'LU', 'CA', 'AU', 'NZ'];
+// Usual weekend per country (0 = Sunday … 6 = Saturday). Everyone not listed: Saturday + Sunday.
+const WEEKENDS = {};
 const YEARS = [2026, 2027, 2028];
 
 const list = (hd, year) => {
@@ -35,4 +37,5 @@ for (const cc of COUNTRIES) {
   index[cc] = { states: Object.keys(states).length };
   console.log(cc, Object.keys(states).length, 'states');
 }
-await writeFile('data/index.json', JSON.stringify({ countries: COUNTRIES, years: YEARS, source: 'date-holidays (CC BY-SA 4.0)' }));
+const weekends = Object.fromEntries(COUNTRIES.map((cc) => [cc, WEEKENDS[cc] || [6, 0]]));
+await writeFile('data/index.json', JSON.stringify({ countries: COUNTRIES, years: YEARS, weekends, source: 'date-holidays (CC BY-SA 4.0)' }));

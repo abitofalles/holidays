@@ -8,4 +8,4 @@ Long-weekend planner at **https://abitofalles.com/holidays/** (English) and **ht
 - Both pages come from one template: run `python3 holidays/scripts/gen_pages.py` from the folder that holds both repos.
 - Settings live only in the page address; nothing is stored on the visitor's device.
 
-Countries: Germany, Austria, Switzerland, United Kingdom, United States. India comes later with fixed holidays plus clearly marked tentative festival dates.
+Countries: Germany, Austria, Switzerland, UK, US, Netherlands, Belgium, France, Spain, Italy, Poland, Ireland, Portugal, Denmark, Sweden, Norway, Luxembourg, Canada, Australia, New Zealand. India comes later with fixed holidays plus clearly marked tentative festival dates.

@@ -51,7 +51,7 @@ const state = {
   s: params.get('s') || '',
   y: index.years.includes(+params.get('y')) ? +params.get('y') : index.years.includes(defaultYear) ? defaultYear : index.years.at(-1),
   d: clampBudget(params.get('d') ?? 30),
-  w: /^[0-6]{0,7}$/.test(params.get('w') || '') && params.get('w') !== null ? [...new Set(params.get('w').split('').map(Number))] : [0, 6],
+  w: null,
   x: new Set((params.get('x') || '').split(',').filter(isISO)),
   a: (params.get('a') || '')
     .split(',')
@@ -59,6 +59,10 @@ const state = {
     .filter(([d]) => isISO(d))
     .map(([d, n]) => ({ date: d, name: (n || '').slice(0, 40) })),
 };
+
+const countryWeekend = (cc) => [...(index.weekends?.[cc] || [6, 0])];
+state.w = /^[0-6]{0,7}$/.test(params.get('w') || '') && params.get('w') !== null ? [...new Set(params.get('w').split('').map(Number))] : countryWeekend(state.c);
+const guessed = guessCountry();
 
 function isISO(s) {
   return /^\d{4}-\d{2}-\d{2}$/.test(s || '');
@@ -83,7 +87,7 @@ function query() {
   p.set('y', state.y);
   p.set('d', state.d);
   const w = [...state.w].sort().join('');
-  if (w !== '06') p.set('w', w);
+  if (w !== countryWeekend(state.c).sort().join('')) p.set('w', w);
   if (state.x.size) p.set('x', [...state.x].sort().join(','));
   if (state.a.length) p.set('a', state.a.map((h) => (h.name ? `${h.date}~${h.name}` : h.date)).join(','));
   return p.toString();
@@ -128,7 +132,7 @@ async function renderControls() {
   country.replaceChildren(
     ...index.countries
       .map((c) => ({ c, name: regionNames.of(c) }))
-      .sort((a, b) => a.name.localeCompare(b.name, lang))
+      .sort((a, b) => (b.c === guessed) - (a.c === guessed) || a.name.localeCompare(b.name, lang))
       .map(({ c, name }) => el('option', { value: c, text: name, selected: c === state.c }))
   );
   const year = $('year');
@@ -311,6 +315,7 @@ $('country').addEventListener('change', async (e) => {
   customised = true;
   state.c = e.target.value;
   state.s = '';
+  state.w = countryWeekend(state.c);
   state.x.clear();
   await renderControls();
   update();

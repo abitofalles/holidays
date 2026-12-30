@@ -2,10 +2,10 @@
 # Run from the folder that holds both repos side by side: python3 holidays/scripts/gen_pages.py
 T = {
  'en': dict(path='/holidays/', title='Holidays 2027: plan long weekends with less leave · a bit of alles',
-   desc='Free long weekend planner: see public holidays for Germany, Austria, Switzerland, the UK and the US, and the best days to take off to get the most time off.',
+   desc='Free long weekend planner: public holidays for 20 countries across Europe, North America, Australia and New Zealand, plus the best days to take off for the most time off.',
    h1='Holidays 2027', sub='Plan long weekends with less leave', other='de'),
  'de': dict(path='/brueckentage/', title='Brückentage 2027: mit wenig Urlaub viel frei · a bit of alles',
-   desc='Kostenloser Brückentage-Planer: alle Feiertage 2027 für dein Bundesland und die besten Tage für deinen Urlaub, um möglichst viele freie Tage zu bekommen.',
+   desc='Kostenloser Brückentage-Planer: alle Feiertage 2027 für dein Bundesland (und 19 weitere Länder) und die besten Tage für deinen Urlaub, um möglichst viele freie Tage zu bekommen.',
    h1='Brückentage 2027', sub='Mit wenig Urlaub möglichst viel frei', other='en'),
 }
 def page(l):
