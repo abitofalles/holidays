@@ -2,10 +2,10 @@
 # Run from the folder that holds both repos side by side: python3 holidays/scripts/gen_pages.py
 T = {
  'en': dict(path='/holidays/', title='Holidays 2027: plan long weekends with less leave · a bit of alles',
-   desc='Free long weekend planner: public holidays for 20 countries across Europe, North America, Australia and New Zealand, plus the best days to take off for the most time off.',
+   desc='Free long weekend planner: public holidays for 25 countries across Europe, North America, Asia, the Middle East and Oceania, plus the best days to take off for the most time off.',
    h1='Holidays 2027', sub='Plan long weekends with less leave', other='de'),
  'de': dict(path='/brueckentage/', title='Brückentage 2027: mit wenig Urlaub viel frei · a bit of alles',
-   desc='Kostenloser Brückentage-Planer: alle Feiertage 2027 für dein Bundesland (und 19 weitere Länder) und die besten Tage für deinen Urlaub, um möglichst viele freie Tage zu bekommen.',
+   desc='Kostenloser Brückentage-Planer: alle Feiertage 2027 für dein Bundesland (und 24 weitere Länder) und die besten Tage für deinen Urlaub, um möglichst viele freie Tage zu bekommen.',
    h1='Brückentage 2027', sub='Mit wenig Urlaub möglichst viel frei', other='en'),
 }
 def page(l):
@@ -95,6 +95,7 @@ def page(l):
         <h2 id="holidays-title"></h2>
         <p class="hint" data-t="holidaysHint"></p>
         <ul id="holiday-list" class="holiday-list" style="margin-top:10px"></ul>
+        <div id="country-note" class="country-note" hidden></div>
         <form id="add-form" class="add" novalidate>
           <div class="field"><label for="add-date" data-t="addDay"></label><input id="add-date" type="date" aria-describedby="add-error"></div>
           <div class="field"><label for="add-name" data-t="addName"></label><input id="add-name" type="text" maxlength="40"></div>

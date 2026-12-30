@@ -44,6 +44,10 @@ export const STRINGS = {
     errBudget: 'Enter a number from 0 to 60',
     home: 'a bit of alles',
     weekdaysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    tentative: 'tentative',
+    tentativeDeal: 'Includes a tentative date: it may shift by a day, so wait for the official announcement before booking.',
+    tentativeNote: 'Tentative dates follow the moon or a lunar calendar and are estimates until officially announced. They can shift by a day.',
+    countryNote: { IN: 'India: the 17 gazetted holidays of Central Government offices in Delhi/New Delhi. Your state or employer may have a different list, so untick or add days as needed.', AE: 'UAE: federal public holidays. The government sometimes moves holidays to make longer weekends.' },
   },
   de: {
     title: (y) => `Brückentage ${y}`,
@@ -90,5 +94,9 @@ export const STRINGS = {
     errBudget: 'Gib eine Zahl von 0 bis 60 ein',
     home: 'a bit of alles',
     weekdaysShort: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+    tentative: 'vorläufig',
+    tentativeDeal: 'Enthält ein vorläufiges Datum: Es kann sich um einen Tag verschieben, also vor dem Buchen die offizielle Bekanntgabe abwarten.',
+    tentativeNote: 'Vorläufige Daten richten sich nach dem Mond oder einem Mondkalender und sind Schätzungen, bis sie offiziell bekannt gegeben werden. Sie können sich um einen Tag verschieben.',
+    countryNote: { IN: 'Indien: die 17 Feiertage der Zentralregierungsbehörden in Delhi/New Delhi. Dein Bundesstaat oder Arbeitgeber hat vielleicht eine andere Liste – entferne oder ergänze Tage nach Bedarf.', AE: 'VAE: bundesweite Feiertage. Die Regierung verschiebt Feiertage manchmal, um längere Wochenenden zu schaffen.' },
   },
 };

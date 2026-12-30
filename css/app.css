@@ -177,6 +177,17 @@ select:focus, input:focus, button:focus-visible, a:focus-visible { outline: 3px 
 .day.holiday { background: var(--sun-soft); color: #6b4300; }
 .day.leave { background: var(--leaf-soft); color: var(--leaf-ink); }
 .day.weekend { background: var(--sky-soft); color: var(--sky-ink); }
+.day.tentative { outline: 2px dashed #c98a1b; outline-offset: -2px; }
+
+.tag-tentative { display: inline-block; margin-left: 6px; padding: 0 8px; border: 1.5px dashed #c98a1b; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #8a5a00; vertical-align: 1px; }
+
+.tentative-note { margin: 8px 0 0; font-size: 0.85rem; color: #8a5a00; }
+
+.country-note { margin-top: 14px; padding: 12px 14px; border-left: 4px solid var(--sun); background: var(--paper); border-radius: 0; font-size: 0.9rem; color: var(--ink-soft); }
+
+.country-note p { margin: 0; }
+
+.country-note p + p { margin-top: 6px; }
 
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--ink-soft); margin: -4px 0 12px; }
 

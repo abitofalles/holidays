@@ -181,17 +181,19 @@ async function update() {
   const data = await fetchJSON(`${DATA}${state.c}.json`);
   const key = state.s && data.states[state.s] !== undefined ? state.s : '';
   const holidays = new Map();
+  const tentative = new Set();
   const listThisYear = [];
   for (const y of [state.y - 1, state.y, state.y + 1]) {
-    for (const [date, en, de] of data.years[y]?.[key] || []) {
+    for (const [date, en, de, t] of data.years[y]?.[key] || []) {
       const name = lang === 'de' ? de : en;
-      if (y === state.y) listThisYear.push({ date, name });
+      if (y === state.y) listThisYear.push({ date, name, tentative: !!t });
+      if (t) tentative.add(date);
       if (!state.x.has(date)) holidays.set(date, name);
     }
   }
   for (const h of state.a) holidays.set(h.date, h.name || T.myDay);
 
-  const r = plan({ year: state.y, holidays, weekend: state.w, budget: state.d });
+  const r = plan({ year: state.y, holidays, weekend: state.w, budget: state.d, tentative });
   const place = key ? data.states[key] : regionNames.of(state.c);
   $('title').textContent = T.title(state.y);
   document.title = `${T.title(state.y)} · ${place} · a bit of alles`;
@@ -200,6 +202,9 @@ async function update() {
   renderDeals(r);
   renderFree(r);
   renderHolidayList(listThisYear, place);
+  const notes = [T.countryNote?.[state.c], listThisYear.some((h) => h.tentative) ? T.tentativeNote : null].filter(Boolean);
+  $('country-note').hidden = notes.length === 0;
+  $('country-note').replaceChildren(...notes.map((n) => el('p', { text: n })));
   $('status').textContent = '';
 }
 
@@ -215,8 +220,8 @@ function renderPlan(r) {
 function strip(days) {
   return el(
     'div',
-    { class: 'strip', role: 'img', 'aria-label': days.map((d) => `${fmtDay(d.iso)}: ${T.legend[d.kind]}${d.holiday ? ' (' + d.holiday + ')' : ''}`).join(', ') },
-    days.map((d) => el('span', { class: `day ${d.kind}`, title: d.holiday || T.legend[d.kind] }, el('small', { text: T.weekdaysShort[d.wd] }), el('b', { text: String(+d.iso.slice(8)) })))
+    { class: 'strip', role: 'img', 'aria-label': days.map((d) => `${fmtDay(d.iso)}: ${T.legend[d.kind]}${d.holiday ? ' (' + d.holiday + (d.tentative ? ', ' + T.tentative : '') + ')' : ''}`).join(', ') },
+    days.map((d) => el('span', { class: `day ${d.kind}${d.tentative ? ' tentative' : ''}`, title: d.holiday ? d.holiday + (d.tentative ? ` (${T.tentative})` : '') : T.legend[d.kind] }, el('small', { text: T.weekdaysShort[d.wd] }), el('b', { text: String(+d.iso.slice(8)) })))
   );
 }
 
@@ -242,6 +247,7 @@ function renderDeals(r) {
         el('p', { class: 'take', text: `${T.takeOff}: ${first === last ? fmtDay(first) : fmtDay(first) + ' – ' + fmtDay(last)}` }),
         strip(d.days),
         d.alt ? el('p', { class: 'alt', text: T.alt(fmtDay(d.alt.from), fmtDay(d.alt.to)) }) : null,
+        d.tentative ? el('p', { class: 'tentative-note', text: T.tentativeDeal }) : null,
         el('div', { class: 'deal-foot' }, d.inPlan ? el('span', { class: 'tag', text: '★ ' + T.inPlan }) : el('span'), el('button', { type: 'button', class: 'link', text: T.calendarOne, onclick: () => download([d]) }))
       );
     })
@@ -255,7 +261,7 @@ function renderFree(r) {
 
 function renderHolidayList(list, place) {
   $('holidays-title').textContent = T.holidaysTitle(state.y, place);
-  const items = list.map(({ date, name }) => {
+  const items = list.map(({ date, name, tentative }) => {
     const id = `h-${date}`;
     return el(
       'li',
@@ -270,7 +276,7 @@ function renderHolidayList(list, place) {
           update();
         },
       }),
-      el('label', { for: id }, el('span', { class: 'date', text: fmtDay(date) }), el('span', { text: name }))
+      el('label', { for: id }, el('span', { class: 'date', text: fmtDay(date) }), el('span', {}, name, tentative ? el('span', { class: 'tag-tentative', text: T.tentative }) : null))
     );
   });
   const mine = state.a

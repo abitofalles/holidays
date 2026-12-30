@@ -14,8 +14,9 @@ export const fromISO = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.sl
  * @param {number} o.budget          leave days available
  * @param {number} [o.maxLeave=9]    most leave days one break may use
  * @param {number} [o.minRatio=2]    days off per leave day, at least
+ * @param {Set<string>} [o.tentative] ISO dates whose holiday may still move (lunar calendars)
  */
-export function plan({ year, holidays, weekend, budget, maxLeave = 9, minRatio = 2 }) {
+export function plan({ year, holidays, weekend, budget, maxLeave = 9, minRatio = 2, tentative = new Set() }) {
   const start = Date.UTC(year, 0, 1) - 16 * DAY;
   const end = Date.UTC(year, 11, 31) + 16 * DAY;
   const days = [];
@@ -24,7 +25,7 @@ export function plan({ year, holidays, weekend, budget, maxLeave = 9, minRatio =
     const wd = new Date(t).getUTCDay();
     const isWeekend = weekend.includes(wd);
     const holiday = holidays.get(iso) || null;
-    days.push({ t, iso, wd, isWeekend, holiday, off: isWeekend || !!holiday, inYear: new Date(t).getUTCFullYear() === year });
+    days.push({ t, iso, wd, isWeekend, holiday, tentative: !!holiday && tentative.has(iso), off: isWeekend || !!holiday, inYear: new Date(t).getUTCFullYear() === year });
   }
   const n = days.length;
 
@@ -93,8 +94,9 @@ function window(days, a, b, leave) {
     total: span.length,
     ratio: leave ? span.length / leave : Infinity,
     names,
+    tentative: span.some((d) => d.tentative && !d.isWeekend),
     leaveDays: span.filter((d) => !d.off).map((d) => d.iso),
-    days: span.map((d) => ({ iso: d.iso, wd: d.wd, kind: d.holiday && !d.isWeekend ? 'holiday' : d.off ? 'weekend' : 'leave', holiday: d.holiday })),
+    days: span.map((d) => ({ iso: d.iso, wd: d.wd, kind: d.holiday && !d.isWeekend ? 'holiday' : d.off ? 'weekend' : 'leave', holiday: d.holiday, tentative: d.tentative })),
   };
 }
 
