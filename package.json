@@ -1,0 +1,13 @@
+{
+  "name": "abitofalles-holidays",
+  "private": true,
+  "type": "module",
+  "description": "Long-weekend planner. Data is built once with `npm run data` and committed; the site itself has no build step.",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "test": "node scripts/test-planner.mjs"
+  },
+  "devDependencies": {
+    "date-holidays": "^3.23.0"
+  }
+}
