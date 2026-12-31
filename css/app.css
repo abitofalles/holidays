@@ -13,7 +13,7 @@
   --rose-soft: #fde0d6;
   --radius: 20px;
   --script: 'Pacifico', 'Brush Script MT', cursive;
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
