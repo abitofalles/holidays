@@ -249,7 +249,7 @@ function renderDeals(r) {
         strip(d.days),
         d.alt ? el('p', { class: 'alt', text: T.alt(fmtDay(d.alt.from), fmtDay(d.alt.to)) }) : null,
         d.tentative ? el('p', { class: 'tentative-note', text: T.tentativeDeal }) : null,
-        el('div', { class: 'deal-foot' }, d.inPlan ? el('span', { class: 'tag', text: '★ ' + T.inPlan }) : el('span'), el('button', { type: 'button', class: 'link', text: T.calendarOne, onclick: () => download([d]) }))
+        el('div', { class: 'deal-foot' }, d.inPlan ? el('span', { class: 'tag', text: '★ ' + T.inPlan }) : el('span'), el('button', { type: 'button', class: 'link', text: T.calendarOne, onclick: () => download([d], 'one') }))
       );
     })
   );
@@ -307,7 +307,18 @@ function renderHolidayList(list, place) {
   dateInput.max = `${state.y}-12-31`;
 }
 
-function download(breaks) {
+// Anonymous usage counts (Umami). Only the country, year and which button was used; never the
+// page address, the leave budget or the names of self-added days off.
+function track(name, data) {
+  try {
+    if (window.umami) window.umami.track(name, data);
+  } catch {
+    /* statistics blocked or not loaded: ignore */
+  }
+}
+
+function download(breaks, scope = 'all') {
+  track('Planner: calendar download', { scope, country: state.c, year: state.y });
   const ics = toICS(breaks, { title: T.icsTitle, leaveWord: T.icsLeave });
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
   const a = el('a', { href: url, download: lang === 'de' ? `brueckentage-${state.y}.ics` : `long-weekends-${state.y}.ics` });
@@ -321,6 +332,7 @@ function download(breaks) {
 $('country').addEventListener('change', async (e) => {
   customised = true;
   state.c = e.target.value;
+  track('Planner: country', { country: state.c });
   state.s = '';
   state.w = countryWeekend(state.c);
   state.x.clear();
@@ -336,6 +348,7 @@ $('state').addEventListener('change', (e) => {
 $('year').addEventListener('change', (e) => {
   customised = true;
   state.y = +e.target.value;
+  track('Planner: year', { year: state.y });
   state.x.clear();
   update();
 });
@@ -367,6 +380,7 @@ $('share').addEventListener('click', async () => {
   if (navigator.share) {
     try {
       await navigator.share({ title: document.title, url });
+      track('Planner: share', { method: 'share sheet' });
       return;
     } catch {
       /* cancelled: fall back to copying */
@@ -374,6 +388,7 @@ $('share').addEventListener('click', async () => {
   }
   try {
     await navigator.clipboard.writeText(url);
+    track('Planner: share', { method: 'copy link' });
     $('share-status').textContent = T.copied;
     setTimeout(() => ($('share-status').textContent = ''), 2500);
   } catch {

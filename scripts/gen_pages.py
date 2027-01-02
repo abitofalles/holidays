@@ -35,6 +35,7 @@ def page(l):
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/holidays/css/app.css">
   <script data-goatcounter="https://abitofalles.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="abd8c523-556a-48eb-8044-1c32606c2705" data-domains="abitofalles.com" data-exclude-search="true"></script>
   <script type="module" src="/holidays/js/app.js"></script>
 </head>
 <body>
